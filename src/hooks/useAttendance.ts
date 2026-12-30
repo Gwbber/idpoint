@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Holiday, Profile, TimeRecord, WorkSchedule } from "@/lib/attendance";
+import { withCompanyWorkload, type Holiday, type Profile, type TimeRecord, type WorkSchedule } from "@/lib/attendance";
+import { useAuth } from "@/hooks/useAuth";
 import { monthRange, todayISO } from "@/lib/time-utils";
 
 export function useHolidays() {
@@ -25,7 +26,8 @@ export function useHolidayMap() {
 }
 
 export function useSchedules(userId: string | null | undefined) {
-  return useQuery({
+  const { company } = useAuth();
+  const query = useQuery({
     queryKey: ["schedules", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
@@ -37,10 +39,12 @@ export function useSchedules(userId: string | null | undefined) {
       return (data ?? []) as WorkSchedule[];
     },
   });
+  return { ...query, data: query.data ? withCompanyWorkload(query.data, company?.custom_features) : query.data };
 }
 
 export function useAllSchedules() {
-  return useQuery({
+  const { company } = useAuth();
+  const query = useQuery({
     queryKey: ["schedules", "all"],
     queryFn: async () => {
       const { data, error } = await supabase.from("work_schedules").select("*");
@@ -48,6 +52,7 @@ export function useAllSchedules() {
       return (data ?? []) as WorkSchedule[];
     },
   });
+  return { ...query, data: query.data ? withCompanyWorkload(query.data, company?.custom_features) : query.data };
 }
 
 export function useTodayRecord(userId: string | null | undefined) {

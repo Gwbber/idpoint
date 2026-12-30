@@ -73,13 +73,17 @@ function Registros() {
           date: formatDate(r.work_date),
           weekday: WEEKDAY_LABELS[wd],
           holiday: h?.description ?? null,
-          scheduled: s?.is_working ? `${s.work_start ?? "?"}-${s.work_end ?? "?"} (intervalo ${s.lunch_start ?? "-"}-${s.lunch_end ?? "-"})` : null,
+          scheduled: s?.is_working
+            ? s.daily_workload && r.work_date >= s.daily_workload.effective_from
+              ? `Jornada diária prevista: ${formatMinutes(scheduledMinutesFor(s, r.work_date))}`
+              : `${s.work_start ?? "?"}-${s.work_end ?? "?"} (intervalo ${s.lunch_start ?? "-"}-${s.lunch_end ?? "-"})`
+            : null,
           clock_in: r.clock_in ? formatTime(r.clock_in) : null,
           lunch_start: r.lunch_start ? formatTime(r.lunch_start) : null,
           lunch_end: r.lunch_end ? formatTime(r.lunch_end) : null,
           clock_out: r.clock_out ? formatTime(r.clock_out) : null,
           worked_minutes: workedMinutesFor(r),
-          scheduled_minutes: h ? 0 : scheduledMinutesFor(s),
+          scheduled_minutes: h || r.notes?.split(/\r?\n/).some((line) => line.trim().toLowerCase() === "folga") ? 0 : scheduledMinutesFor(s, r.work_date),
           notes: r.notes,
         };
       });

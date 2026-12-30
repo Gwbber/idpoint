@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Configurar a jornada de 8h24 da FleetCO desde 16/12/2026 sem alterar datas anteriores
+- [x] Validar o cálculo para ambas as contas, futuras jornadas, folgas e feriados
+
 - [x] Lançar dezembro da Expedição FleetCO e conferir os horários importados
 - [x] Excluir folgas do cálculo de faltas e validar a regra
 

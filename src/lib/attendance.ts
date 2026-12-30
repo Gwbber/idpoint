@@ -35,7 +35,18 @@ export type WorkSchedule = {
   lunch_start: string | null;
   lunch_end: string | null;
   work_end: string | null;
+  daily_workload?: { effective_from: string; minutes: number };
 };
+
+export function withCompanyWorkload(schedules: WorkSchedule[], features: unknown): WorkSchedule[] {
+  if (!features || typeof features !== "object" || !("daily_workload" in features)) return schedules;
+  const rule = features.daily_workload;
+  if (!rule || typeof rule !== "object" || !("effective_from" in rule) || !("minutes" in rule)
+    || typeof rule.effective_from !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(rule.effective_from)
+    || typeof rule.minutes !== "number" || !Number.isInteger(rule.minutes) || rule.minutes <= 0 || rule.minutes > 1440) return schedules;
+  const daily_workload = { effective_from: rule.effective_from, minutes: rule.minutes };
+  return schedules.map((schedule) => ({ ...schedule, daily_workload }));
+}
 
 export type TimeRecord = {
   id: string;
@@ -74,8 +85,11 @@ export type DaySummary = {
   record: TimeRecord | null;
 };
 
-export function scheduledMinutesFor(schedule: WorkSchedule | undefined | null): number {
+export function scheduledMinutesFor(schedule: WorkSchedule | undefined | null, date?: string): number {
   if (!schedule || !schedule.is_working) return 0;
+  if (date && schedule.daily_workload && date >= schedule.daily_workload.effective_from) {
+    return schedule.daily_workload.minutes;
+  }
   const start = timeToMinutes(schedule.work_start);
   const end = timeToMinutes(schedule.work_end);
   if (start === null || end === null) return 0;
@@ -110,7 +124,7 @@ export function summarizeDay(
   const holiday = holidays.get(date) ?? null;
   const isWeekend = !schedule || !schedule.is_working;
   const isDayOff = Boolean(record?.notes?.split(/\r?\n/).some((line) => line.trim().toLowerCase() === "folga"));
-  const scheduled = holiday || isDayOff ? 0 : scheduledMinutesFor(schedule);
+  const scheduled = holiday || isDayOff ? 0 : scheduledMinutesFor(schedule, date);
   const worked = workedMinutesFor(record);
   const balance = worked - scheduled;
 

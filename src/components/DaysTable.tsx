@@ -60,6 +60,7 @@ export function DaysTable({
                         Feriado
                       </Badge>
                     )}
+                    {d.isDayOff && <Badge variant="secondary">Folga</Badge>}
                   </div>
                 </TableCell>
                 <TableCell className="text-clock">{formatTime(d.record?.clock_in)}</TableCell>

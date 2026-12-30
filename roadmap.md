@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Lançar dezembro da Expedição FleetCO e conferir os horários importados
+- [x] Excluir folgas do cálculo de faltas e validar a regra
+
 - [x] Cadastrar planos e preços mensais/anuais no ambiente de teste
 - [x] Criar estrutura de assinaturas isolada por empresa
 - [x] Criar página pública de planos e pagamento incorporado

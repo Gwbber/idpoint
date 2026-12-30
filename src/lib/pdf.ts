@@ -96,7 +96,7 @@ function buildRows(days: DaySummary[]) {
   let running = 0;
   return days.map((d) => {
     running += d.balanceMinutes;
-    const obs = d.isHoliday ? `Feriado: ${d.holidayName}` : d.isWeekend ? "Não útil" : "";
+    const obs = d.isDayOff ? "Folga" : d.isHoliday ? `Feriado: ${d.holidayName}` : d.isWeekend ? "Não útil" : "";
     return [
       isoToDisplay(d.date),
       formatTime(d.record?.clock_in),

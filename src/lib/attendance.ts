@@ -59,6 +59,7 @@ export type Holiday = {
 export type DaySummary = {
   date: string;
   isHoliday: boolean;
+  isDayOff: boolean;
   holidayName: string | null;
   isWeekend: boolean;
   scheduledMinutes: number;
@@ -108,7 +109,8 @@ export function summarizeDay(
   const schedule = schedules.get(weekday);
   const holiday = holidays.get(date) ?? null;
   const isWeekend = !schedule || !schedule.is_working;
-  const scheduled = holiday ? 0 : scheduledMinutesFor(schedule);
+  const isDayOff = Boolean(record?.notes?.split(/\r?\n/).some((line) => line.trim().toLowerCase() === "folga"));
+  const scheduled = holiday || isDayOff ? 0 : scheduledMinutesFor(schedule);
   const worked = workedMinutesFor(record);
   const balance = worked - scheduled;
 
@@ -121,6 +123,7 @@ export function summarizeDay(
   return {
     date,
     isHoliday: Boolean(holiday),
+    isDayOff,
     holidayName: holiday?.description ?? null,
     isWeekend,
     scheduledMinutes: scheduled,
